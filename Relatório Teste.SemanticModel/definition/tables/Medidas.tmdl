@@ -1,0 +1,44 @@
+table Medidas
+	lineageTag: 1b004518-d973-4565-a5a5-68ca3a43cdbe
+
+	measure soma_qtd = COUNT(registroVendas[Qtde])
+		formatString: 0
+		lineageTag: 4810b649-13cc-4abc-854b-4526818f5d8a
+
+	measure soma_vendas = SUM(registroVendas[Preço Unit.])
+		lineageTag: d822ac91-72b4-4f14-b440-a5863733f8da
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure qtd_med_pedidos = AVERAGE(registroVendas[Qtde])
+		formatString: 0
+		lineageTag: 3b5bc8d6-50b9-4bea-b762-fb042f17ebb4
+
+	measure qtd_vendas_lojas = count(registroVendas[Código Loja])
+		formatString: 0
+		lineageTag: 7b686684-04d5-43ec-b54e-4ad5cb7cb2b3
+
+	measure méd_vendas = [soma_vendas] / [soma_qtd]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 2ffced65-71c5-4a4d-9d3a-808a9cfe5301
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure receita_total = Medidas[soma_vendas] * [soma_qtd]
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: f5a050c9-3be7-4ee4-bf39-e5eca9dd938f
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Coluna 1"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_ResultType = Table
+

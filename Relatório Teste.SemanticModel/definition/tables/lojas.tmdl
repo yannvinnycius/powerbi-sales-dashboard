@@ -1,0 +1,51 @@
+table lojas
+	lineageTag: 1f7896a1-2758-47c3-a6b3-cd63681ca692
+
+	column codigo_loja
+		dataType: string
+		lineageTag: 2d0ee984-6bce-4f0c-8d57-aa01b8ae1d51
+		summarizeBy: none
+		sourceColumn: codigo_loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_loja
+		dataType: string
+		lineageTag: 45188aa1-47b9-4815-9b6b-df31f33c7e96
+		summarizeBy: none
+		sourceColumn: nome_loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cidade
+		dataType: string
+		lineageTag: aaadfb08-a1b7-457c-8ab8-b2817279f11a
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		dataType: string
+		lineageTag: b098989d-05f6-47eb-8a53-1c71691eb28a
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition lojas = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\yann.matias\Desktop\Arquivo BI\bd_vendas 2.xlsx"), null, true),
+				    lojas_Sheet = Fonte{[Item="lojas",Kind="Sheet"]}[Data],
+				    #"Tipo Alterado" = Table.TransformColumnTypes(lojas_Sheet,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}, {"Column4", type text}}),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Tipo Alterado", [PromoteAllScalars=true]),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"codigo_loja", type text}, {"nome_loja", type text}, {"Cidade", type text}, {"UF", type text}})
+				in
+				    #"Tipo Alterado1"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

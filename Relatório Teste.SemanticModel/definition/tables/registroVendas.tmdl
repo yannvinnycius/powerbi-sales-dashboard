@@ -1,0 +1,92 @@
+table registroVendas
+	lineageTag: 27d34880-6032-4296-9609-dc90637712b8
+
+	column 'ID Pedido'
+		dataType: string
+		lineageTag: d051b19d-0a8d-49c3-90a3-d7eed148c527
+		summarizeBy: none
+		sourceColumn: ID Pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Pedido'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d5bed5bf-e989-48ec-a1b8-7003b9fb9ec2
+		summarizeBy: none
+		sourceColumn: Data Pedido
+
+		variation Variation
+			isDefault
+			relationship: 4c0c8c24-440b-45dc-9457-83194a5cf8b3
+			defaultHierarchy: LocalDateTable_4d984dc3-3cc1-40d0-b586-0ee3a4e1042e.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Código Loja'
+		dataType: string
+		lineageTag: e7bd6b7b-9a45-4111-9514-afe31a1d852c
+		summarizeBy: none
+		sourceColumn: Código Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produto
+		dataType: string
+		lineageTag: afba9141-0b0c-4627-912e-391c31a1d7e6
+		summarizeBy: none
+		sourceColumn: Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Qtde
+		dataType: int64
+		formatString: 0
+		lineageTag: 07dc7f88-01c6-40ee-9694-bf155c3d4f37
+		summarizeBy: sum
+		sourceColumn: Qtde
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Preço Unit.'
+		dataType: double
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 7eab45d4-d125-4526-ba87-7b4bd2ea04b5
+		summarizeBy: sum
+		sourceColumn: Preço Unit.
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column Pagamento
+		dataType: string
+		lineageTag: 75093dc6-acea-4613-a226-4e2991708f8b
+		summarizeBy: none
+		sourceColumn: Pagamento
+
+		annotation SummarizationSetBy = Automatic
+
+	partition registroVendas = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\yann.matias\Desktop\Arquivo BI\bd_vendas 2.xlsx"), null, true),
+				    registroVendas_Sheet = Fonte{[Item="registroVendas",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(registroVendas_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ID Pedido", type text}, {"Data Pedido", type date}, {"Código Loja", type text}, {"Produto", type text}, {"Qtde/Preco Unit", type text}, {"Pagamento", type text}}),
+				    #"Dividir Coluna por Delimitador" = Table.SplitColumn(#"Tipo Alterado", "Qtde/Preco Unit", Splitter.SplitTextByDelimiter("/", QuoteStyle.Csv), {"Qtde/Preco Unit.1", "Qtde/Preco Unit.2"}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Dividir Coluna por Delimitador",{{"Qtde/Preco Unit.1", Int64.Type}, {"Qtde/Preco Unit.2", type number}}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Tipo Alterado1",{{"Qtde/Preco Unit.2", "Preço Unit."}, {"Qtde/Preco Unit.1", "Qtde"}}),
+				    #"Texto em Maiúscula" = Table.TransformColumns(#"Colunas Renomeadas",{{"Produto", Text.Upper, type text}}),
+				    #"Valor Substituído" = Table.ReplaceValue(#"Texto em Maiúscula","MALAA","MALA",Replacer.ReplaceText,{"Produto"}),
+				    #"Linhas Filtradas" = Table.SelectRows(#"Valor Substituído", each true)
+				in
+				    #"Linhas Filtradas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

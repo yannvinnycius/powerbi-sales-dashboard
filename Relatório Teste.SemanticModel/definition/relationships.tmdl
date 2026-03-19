@@ -1,0 +1,9 @@
+relationship 4c0c8c24-440b-45dc-9457-83194a5cf8b3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: registroVendas.'Data Pedido'
+	toColumn: LocalDateTable_4d984dc3-3cc1-40d0-b586-0ee3a4e1042e.Date
+
+relationship 853b0ea7-5860-7035-d15d-9f9b1f62e741
+	fromColumn: registroVendas.'Código Loja'
+	toColumn: lojas.codigo_loja
+

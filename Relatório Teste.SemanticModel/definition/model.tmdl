@@ -1,0 +1,22 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["lojas","registroVendas","Medidas"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table lojas
+ref table registroVendas
+ref table DateTableTemplate_fb595399-8f15-40e1-9959-e229a3a4700b
+ref table LocalDateTable_4d984dc3-3cc1-40d0-b586-0ee3a4e1042e
+ref table Medidas
+
+ref cultureInfo pt-BR
+
